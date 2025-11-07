@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Premium Sotuv Sayti — Mukammal Demo</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+  <style>
+    :root{
+      --bg:#f5f7fb; --card:#ffffff; --muted:#6c757d; --accent:#6f42c1; --success:#20c997;
+      --danger:#dc3545; --warning:#ffc107; --border:#e9ecef; --shadow:rgba(15,23,36,0.06);
+      --gradient:linear-gradient(135deg, #6f42c1 0%, #e83e8c 100%);
+    }
+    [data-theme="dark"]{
+      --bg:#0f1724; --card:#0b1220; --muted:#98a0b3; --accent:#7c3aed; --success:#2dd4bf; 
+      --danger:#ef4444; --warning:#f59e0b; --border:#1e293b; --shadow:rgba(0,0,0,0.2);
+      --gradient:linear-gradient(135deg, #7c3aed 0%, #ec4899 100%); color:#dbe7ff
+    }
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial; background:var(--bg); margin:0; transition:background-color 0.3s, color 0.3s;}
+    .navbar{background:linear-gradient(90deg, rgba(255,255,255,0.9), rgba(255,255,255,0.7)); backdrop-filter:blur(10px);}
+    [data-theme="dark"] .navbar{background:rgba(15,23,36,0.8);}
+    .brand{font-weight:800; background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
+    .hero{padding:28px 0; background:var(--gradient); color:white; border-radius:0 0 30px 30px; margin-bottom:30px;}
+    [data-theme="dark"] .hero{background:linear-gradient(135deg, #0f1724 0%, #1e293b 100%);}
+    .search-input{min-width:220px; border-radius:20px; padding:10px 20px;}
+    .product-card{border:0; border-radius:16px; background:var(--card); box-shadow:0 6px 18px var(--shadow); transition:all 0.3s ease; overflow:hidden; position:relative;}
+    .product-card:hover{transform:translateY(-8px) scale(1.02); box-shadow:0 18px 40px var(--shadow);}
+    .price{font-weight:700; color:var(--accent); font-size:1.2rem;}
+    .badge-new{position:absolute; left:12px; top:12px; z-index:1; border-radius:20px; padding:5px 12px;}
+    .rating {color:#f59e0b}
+    .offcanvas-end{width:380px}
+    footer{font-size:13px}
+    .toast-wrap{position:fixed; right:18px; bottom:18px; z-index:1100}
+    .action-btns{position:absolute; right:12px; top:12px; display:flex; flex-direction:column; gap:5px; z-index:1}
+    .action-btn{width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--card); box-shadow:0 2px 8px rgba(0,0,0,0.1); border:none; color:var(--muted); transition:all 0.2s;}
+    .action-btn:hover{color:var(--accent); transform:scale(1.1);}
+    .action-btn.active{color:var(--danger);}
+    .compare-badge{position:absolute; left:12px; bottom:12px; z-index:1; border-radius:20px;}
+    .loading{display:flex; justify-content:center; align-items:center; padding:2rem;}
+    .spinner{width:3rem; height:3rem;}
+    .empty-state{text-align:center; padding:3rem 1rem; color:var(--muted);}
+    .empty-state i{font-size:4rem; margin-bottom:1rem; opacity:0.5;}
+    .filter-tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;}
+    .filter-tag{background:var(--accent); color:white; padding:4px 10px; border-radius:20px; font-size:0.8rem; display:flex; align-items:center; gap:5px;}
+    .filter-tag button{background:none; border:none; color:white; cursor:pointer; padding:0;}
+    .stats-card{background:var(--card); border-radius:12px; padding:20px; text-align:center; box-shadow:0 4px 12px var(--shadow);}
+    .stats-number{font-size:2rem; font-weight:700; background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;}
+    .feature-icon{width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--gradient); color:white; margin:0 auto 15px; font-size:1.5rem;}
+    .progress{height:6px; border-radius:10px;}
+    .stock-badge{position:absolute; right:12px; bottom:12px; z-index:1;}
+    .discount-badge{position:absolute; left:12px; top:45px; z-index:1; background:var(--danger);}
+    .view-switcher .btn.active{background:var(--accent); color:white;}
+    .floating-cart{position:fixed; bottom:20px; right:20px; z-index:1000; width:60px; height:60px; border-radius:50%; background:var(--accent); color:white; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 15px rgba(111,66,193,0.4); animation:pulse 2s infinite;}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(111,66,193,0.7);}70%{box-shadow:0 0 0 10px rgba(111,66,193,0);}100%{box-shadow:0 0 0 0 rgba(111,66,193,0);}}
+    .floating-cart .badge{position:absolute; top:-5px; right:-5px;}
+    .category-card{background:var(--card); border-radius:12px; padding:20px; text-align:center; transition:all 0.3s; cursor:pointer;}
+    .category-card:hover{transform:translateY(-5px); box-shadow:0 8px 20px var(--shadow);}
+    .category-card i{font-size:2rem; margin-bottom:10px; color:var(--accent);}
+    .trending-badge{position:absolute; left:50%; transform:translateX(-50%); top:-10px; z-index:1; background:var(--warning); color:#000;}
+    .marquee{overflow:hidden; white-space:nowrap; box-sizing:border-box; background:var(--accent); color:white; padding:10px 0;}
+    .marquee span{display:inline-block; padding-left:100%; animation:marquee 20s linear infinite;}
+    @keyframes marquee{0%{transform:translate(0,0);}100%{transform:translate(-100%,0);}}
+    .chat-bot{position:fixed; bottom:90px; right:20px; z-index:1000; width:60px; height:60px; border-radius:50%; background:var(--success); color:white; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 15px rgba(32,201,151,0.4);}
+    .back-to-top{position:fixed; bottom:160px; right:20px; z-index:1000; width:60px; height:60px; border-radius:50%; background:var(--muted); color:white; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 15px rgba(108,117,125,0.4); opacity:0; transition:opacity 0.3s;}
+    .back-to-top.show{opacity:1;}
+    .product-image{position:relative; overflow:hidden;}
+    .product-image .hover-zoom{transition:transform 0.5s ease;}
+    .product-card:hover .hover-zoom{transform:scale(1.1);}
+    .quick-view{position:absolute; bottom:10px; left:50%; transform:translateX(-50%); opacity:0; transition:opacity 0.3s;}
+    .product-card:hover .quick-view{opacity:1;}
+    .skeleton-loader{animation:skeleton-loading 1s linear infinite alternate;}
+    @keyframes skeleton-loading{0%{background-color:hsl(200,20%,70%);}100%{background-color:hsl(200,20%,95%);}}
+    .skeleton-image{height:200px; border-radius:8px 8px 0 0;}
+    .skeleton-text{height:15px; border-radius:4px; margin-bottom:10px;}
+    .skeleton-price{height:25px; width:40%; border-radius:4px;}
+
+    /* Responsive tweaks */
+    @media (max-width:767px){ 
+      .search-input{min-width:120px} 
+      .action-btns{flex-direction:row; position:static; margin-bottom:10px;}
+      .hero .btn{width:100%; margin-top:10px;}
+      .floating-cart, .chat-bot, .back-to-top{width:50px; height:50px; font-size:0.8rem;}
+      .back-to-top{bottom:120px;}
+      .chat-bot{bottom:60px;}
+    }
+    @media (max-width:575px){
+      .product-card .card-body .btn-group{flex-direction:column; width:100%;}
+      .product-card .card-body .btn-group .btn{width:100%; margin-bottom:5px;}
+    }
+  </style>
+</head>
+<body data-theme="light">
+
+<!-- Marquee for announcements -->
+<div class="marquee">
+  <span><i class="fas fa-shipping-fast me-2"></i>Tez va bepul yetkazib berish | Barcha buyurtmalar uchun 30 kungacha qaytarish kafolati | Yangi mahsulotlar qo'shildi!</span>
+</div>
+
+<nav class="navbar navbar-expand-lg shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand brand" href="#"><i class="fas fa-store me-2"></i>SotuvPro</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-3">
+        <li class="nav-item"><a class="nav-link active" href="#"><i class="fas fa-home me-1"></i>Bosh sahifa</a></li>
+        <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-th-large me-1"></i>Katalog</a></li>
+        <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-fire me-1"></i>Trendlar</a></li>
+        <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-percent me-1"></i>Aksiyalar</a></li>
+        <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-compress-alt me-1"></i>Solishtirish</a></li>
+        <li class="nav-item"><a class="nav-link" href="#"><i class="fas fa-heart me-1"></i>Sevimlilar</a></li>
+      </ul>
+
+      <div class="d-flex align-items-center gap-2">
+        <div class="input-group input-group-sm">
+          <input id="searchInput" class="form-control search-input" placeholder="Mahsulot qidirish...">
+          <button class="btn btn-outline-secondary" type="button" style="border-radius:0 20px 20px 0;"><i class="fas fa-search"></i></button>
+        </div>
+        <button id="themeToggle" class="btn btn-sm btn-outline-secondary" title="Tungi rejim"><i class="fas fa-moon"></i></button>
+        <button id="wishlistBtn" class="btn btn-sm btn-outline-danger position-relative" title="Sevimlilar">
+          <i class="fas fa-heart"></i> <span id="wishlistCount" class="badge bg-danger rounded-pill">0</span>
+        </button>
+        <button id="cartBtn" class="btn btn-primary position-relative" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer" style="border-radius:20px;">
+          <i class="fas fa-shopping-cart me-1"></i>Savat <span id="cartCount" class="badge bg-danger rounded-pill ms-1">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-md-8">
+        <h1 class="display-5 fw-bold mb-2 animate__animated animate__fadeInDown">Premium online do'kon</h1>
+        <p class="mb-3 animate__animated animate__fadeInUp">Eng yaxshi mahsulotlar, tez yetkazib berish va ajoyib mijozlar xizmati</p>
+        
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <div class="stats-card animate__animated animate__fadeInLeft" style="animation-delay: 0.2s;">
+            <div class="stats-number">50+</div>
+            <div class="small">Mahsulotlar</div>
+          </div>
+          <div class="stats-card animate__animated animate__fadeInLeft" style="animation-delay: 0.4s;">
+            <div class="stats-number">10K+</div>
+            <div class="small">Mijozlar</div>
+          </div>
+          <div class="stats-card animate__animated animate__fadeInLeft" style="animation-delay: 0.6s;">
+            <div class="stats-number">99%</div>
+            <div class="small">Mamnun mijozlar</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 text-center animate__animated animate__fadeIn">
+        <img src="https://picsum.photos/seed/ecommerce/400/300" class="img-fluid rounded-3 shadow" alt="Online Shopping">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container mb-5">
+  <!-- Features Section -->
+  <section class="row mb-5">
+    <div class="col-12 text-center mb-4">
+      <h2 class="fw-bold">Nima uchun bizni tanlashadi?</h2>
+      <p class="text-muted">Bizning afzalliklarimiz</p>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+      <div class="feature-icon">
+        <i class="fas fa-shipping-fast"></i>
+      </div>
+      <h5>Tez yetkazish</h5>
+      <p class="small text-muted">1-3 kun ichida bepul yetkazib berish</p>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+      <div class="feature-icon">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <h5>Xavfsiz to'lov</h5>
+      <p class="small text-muted">100% xavfsiz to'lov tizimlari</p>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+      <div class="feature-icon">
+        <i class="fas fa-undo"></i>
+      </div>
+      <h5>Qaytarish kafolati</h5>
+      <p class="small text-muted">30 kunlik qaytarish imkoniyati</p>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+      <div class="feature-icon">
+        <i class="fas fa-headset"></i>
+      </div>
+      <h5>24/7 qo'llab-quvvatlash</h5>
+      <p class="small text-muted">Doimiy mijozlar xizmati</p>
+    </div>
+  </section>
+
+  <!-- Categories Section -->
+  <section class="row mb-5">
+    <div class="col-12 mb-4">
+      <h3 class="fw-bold">Kategoriyalar</h3>
+    </div>
+    <div class="col-md-2 col-4 mb-3">
+      <div class="category-card">
+        <i class="fas fa-tshirt"></i>
+        <h6 class="mb-0">Kiyim</h6>
+      </div>
+    </div>
+    <div class="col-md-2 col-4 mb-3">
+      <div class="category-card">
+        <i class="fas fa-shoe-prints"></i>
+        <h6 class="mb-0">Poyabzal</h6>
+      </div>
+    </div>
+    <div class="col-md-2 col-4 mb-3">
+      <div class="category-card">
+        <i class="fas fa-mobile-alt"></i>
+        <h6 class="mb-0">Elektronika</h6>
+      </div>
+    </div>
+    <div class="col-md-2 col-4 mb-3">
+      <div class="category-card">
+        <i class="fas fa-home"></i>
+        <h6 class="mb-0">Uy</h6>
+      </div>
+    </div>
+    <div class="col-md-2 col-4 mb-3">
+      <div class="category-card">
+        <i class="fas fa-gem"></i>
+        <h6 class="mb-0">Aksessuar</h6>
+      </div>
+    </div>
+    <div class="col-md-2 col-4 mb-3">
+      <div class="category-card">
+        <i class="fas fa-heartbeat"></i>
+        <h6 class="mb-0">Sog'lomlashtirish</h6>
+      </div>
+    </div>
+  </section>
+
+  <div class="row">
+    <aside class="col-lg-3 mb-4">
+      <div class="card p-3 sticky-top" style="top: 100px;">
+        <h6><i class="fas fa-filter me-2"></i>Filtrlash</h6>
+        
+        <div class="mt-3">
+          <label class="form-label">Kategoriyalar</label>
+          <div id="categories" class="d-flex flex-column gap-2"></div>
+        </div>
+        
+        <hr>
+        
+        <div class="mt-3">
+          <label class="form-label">Narx oralig'i</label>
+          <div class="d-flex gap-2">
+            <input id="minPrice" type="number" class="form-control form-control-sm" placeholder="min">
+            <input id="maxPrice" type="number" class="form-control form-control-sm" placeholder="max">
+          </div>
+          <div class="d-flex justify-content-between mt-1">
+            <small id="minPriceLabel" class="text-muted">0 so'm</small>
+            <small id="maxPriceLabel" class="text-muted">6,500,000 so'm</small>
+          </div>
+          <button id="priceApply" class="btn btn-sm btn-primary w-100 mt-2">Qo'llash</button>
+        </div>
+        
+        <hr>
+        
+        <div class="mt-3">
+          <label class="form-label">Reyting</label>
+          <div class="d-flex flex-column gap-2">
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="ratingFilter" id="ratingAll" value="0" checked>
+              <label class="form-check-label" for="ratingAll">Hammasi</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="ratingFilter" id="rating4" value="4">
+              <label class="form-check-label" for="rating4">4+ <i class="fas fa-star text-warning"></i></label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="ratingFilter" id="rating3" value="3">
+              <label class="form-check-label" for="rating3">3+ <i class="fas fa-star text-warning"></i></label>
+            </div>
+          </div>
+        </div>
+
+        <hr>
+
+        <div class="mt-3">
+          <label class="form-label">Aksiyalar</label>
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" id="discountFilter">
+            <label class="form-check-label" for="discountFilter">Chegirmali mahsulotlar</label>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="col-lg-9">
+      <div class="row mb-3 align-items-center">
+        <div class="col-md-6">
+          <small class="text-muted">{ <span id="resultsCount">0</span> } mahsulot topildi</small>
+          <div class="filter-tags mt-2" id="activeFilters">
+            <!-- Active filters will appear here -->
+          </div>
+        </div>
+        <div class="col-md-6 text-md-end mt-2 mt-md-0">
+          <div class="btn-group view-switcher me-2" role="group">
+            <button id="gridBtn" class="btn btn-outline-secondary btn-sm active"><i class="fas fa-th"></i></button>
+            <button id="listBtn" class="btn btn-outline-secondary btn-sm"><i class="fas fa-list"></i></button>
+          </div>
+          <div class="btn-group" role="group">
+            <select id="sortSelect" class="form-select form-select-sm">
+              <option value="default">Saralash</option>
+              <option value="price_asc">Narx (past → yuqori)</option>
+              <option value="price_desc">Narx (yuqori → past)</option>
+              <option value="rating">Reyting</option>
+              <option value="name">Nomi</option>
+              <option value="newest">Yangi</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="loadingIndicator" class="loading d-none">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Yuklanmoqda...</span>
+        </div>
+      </div>
+
+      <!-- Skeleton Loader -->
+      <div id="skeletonLoader" class="row g-3 d-none">
+        <div class="col-sm-6 col-md-4">
+          <div class="product-card">
+            <div class="skeleton-loader skeleton-image"></div>
+            <div class="card-body">
+              <div class="skeleton-loader skeleton-text"></div>
+              <div class="skeleton-loader skeleton-text" style="width:70%"></div>
+              <div class="skeleton-loader skeleton-price mt-3"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Repeat 5 more times for skeleton loading -->
+      </div>
+
+      <div id="productsRow" class="row g-3"></div>
+
+      <div id="emptyState" class="empty-state d-none">
+        <i class="fas fa-search"></i>
+        <h5>Hech narsa topilmadi</h5>
+        <p>Qidiruv shartlaringizga mos mahsulot topilmadi. Boshqa filterlarni sinab ko'ring.</p>
+        <button id="resetSearch" class="btn btn-primary">Barcha filterni tozalash</button>
+      </div>
+
+      <nav>
+        <ul id="pagination" class="pagination justify-content-center mt-4"></ul>
+      </nav>
+    </section>
+  </div>
+</main>
+
+<!-- Floating buttons -->
+<div class="floating-cart" data-bs-toggle="offcanvas" data-bs-target="#cartDrawer">
+  <i class="fas fa-shopping-cart"></i>
+  <span id="floatingCartCount" class="badge bg-danger rounded-pill">0</span>
+</div>
+
+<div class="chat-bot">
+  <i class="fas fa-comment-dots"></i>
+</div>
+
+<div class="back-to-top">
+  <i class="fas fa-arrow-up"></i>
+</div>
+
+<!-- Product modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body p-0">
+        <div class="row g-0">
+          <div class="col-md-6 text-center position-relative">
+            <img id="modalImg" src="" class="img-fluid rounded-start" style="height:100%; object-fit:cover">
+            <span id="modalBadge" class="badge bg-danger badge-new"></span>
+          </div>
+          <div class="col-md-6 p-4">
+            <button type="button" class="btn-close float-end" data-bs-dismiss="modal"></button>
+            <h4 id="modalTitle" class="mt-3"></h4>
+            <div class="mb-2 small text-muted" id="modalCategory"></div>
+            <div class="mb-2 rating" id="modalRating"></div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+              <h5 class="price mb-0" id="modalPrice"></h5>
+              <small class="text-muted text-decoration-line-through" id="modalOldPrice"></small>
+              <span id="modalDiscount" class="badge bg-success"></span>
+            </div>
+            <p id="modalDesc" class="text-muted"></p>
+            
+            <div class="mb-3">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Qolgan soni:</span>
+                <span id="modalStock"></span>
+              </div>
+              <div class="progress">
+                <div id="modalStockBar" class="progress-bar bg-success" role="progressbar"></div>
+              </div>
+            </div>
+            
+            <div class="d-flex gap-2 align-items-center mb-3">
+              <label class="mb-0 fw-bold">Soni:</label>
+              <div class="input-group" style="width:140px;">
+                <button class="btn btn-outline-secondary" type="button" onclick="decreaseQty()">-</button>
+                <input id="modalQty" type="number" min="1" value="1" class="form-control text-center">
+                <button class="btn btn-outline-secondary" type="button" onclick="increaseQty()">+</button>
+              </div>
+            </div>
+            
+            <div class="d-flex gap-2 flex-wrap">
+              <button id="modalAddBtn" class="btn btn-success flex-fill"><i class="fas fa-cart-plus me-1"></i>Savatga qo'shish</button>
+              <button id="modalWishlistBtn" class="btn btn-outline-danger"><i class="fas fa-heart me-1"></i></button>
+              <button id="modalCompareBtn" class="btn btn-outline-primary"><i class="fas fa-compress-alt me-1"></i></button>
+            </div>
+            
+            <div class="mt-4 pt-3 border-top">
+              <div class="row text-center">
+                <div class="col-4">
+                  <i class="fas fa-shipping-fast text-primary mb-2"></i>
+                  <div class="small">Tez yetkazish</div>
+                </div>
+                <div class="col-4">
+                  <i class="fas fa-undo text-primary mb-2"></i>
+                  <div class="small">30 kun qaytarish</div>
+                </div>
+                <div class="col-4">
+                  <i class="fas fa-shield-alt text-primary mb-2"></i>
+                  <div class="small">Kafolat</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cart offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="cartDrawer">
+  <div class="offcanvas-header">
+    <h5><i class="fas fa-shopping-cart me-2"></i>Savat</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body d-flex flex-column">
+    <div id="cartItems" class="mb-3 flex-grow-1"></div>
+    <div class="mt-auto border-top pt-3">
+      <div class="d-flex justify-content-between mb-2"><strong>Jami:</strong><strong id="cartTotal">0 so'm</strong></div>
+      <div class="d-flex justify-content-between mb-3 small text-muted"><span>Yetkazib berish:</span><span>Bepul</span></div>
+      <button id="checkout" class="btn btn-primary w-100 mb-2"><i class="fas fa-credit-card me-1"></i>To'lovga o'tish</button>
+      <button class="btn btn-outline-secondary w-100" data-bs-dismiss="offcanvas">Xaridni davom ettirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Wishlist offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="wishlistDrawer">
+  <div class="offcanvas-header">
+    <h5><i class="fas fa-heart me-2 text-danger"></i>Sevimlilar</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <div id="wishlistItems"></div>
+  </div>
+</div>
+
+<!-- Compare modal -->
+<div class="modal fade" id="compareModal" tabindex="-1">
+  <div class="modal-dialog modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fas fa-compress-alt me-2"></i>Mahsulotlarni solishtirish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="compareContainer" class="row"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="py-5 bg-dark text-white mt-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4 mb-4">
+        <h5 class="brand mb-3"><i class="fas fa-store me-2"></i>SotuvPro</h5>
+        <p>Eng yaxshi mahsulotlarni eng yaxshi narxlarda taklif qilamiz. Biz bilan xaridingiz xavfsiz va qulay.</p>
+        <div class="d-flex gap-3 mt-4">
+          <a href="#" class="text-white"><i class="fab fa-telegram fa-lg"></i></a>
+          <a href="#" class="text-white"><i class="fab fa-instagram fa-lg"></i></a>
+          <a href="#" class="text-white"><i class="fab fa-facebook fa-lg"></i></a>
+          <a href="#" class="text-white"><i class="fab fa-twitter fa-lg"></i></a>
+        </div>
+      </div>
+      <div class="col-md-2 mb-4">
+        <h5 class="mb-3">Sayt xaritasi</h5>
+        <ul class="list-unstyled">
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Bosh sahifa</a></li>
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Katalog</a></li>
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Aksiyalar</a></li>
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Yangi mahsulotlar</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3 mb-4">
+        <h5 class="mb-3">Yordam</h5>
+        <ul class="list-unstyled">
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Yetkazib berish</a></li>
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">To'lov usullari</a></li>
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Qaytarish siyosati</a></li>
+          <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Ko'p so'raladigan savollar</a></li>
+        </ul>
+      </div>
+      <div class="col-md-3 mb-4">
+        <h5 class="mb-3">Aloqa</h5>
+        <ul class="list-unstyled">
+          <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i>Toshkent sh., Yunusobod t.</li>
+          <li class="mb-2"><i class="fas fa-phone me-2"></i>+998 90 123 45 67</li>
+          <li class="mb-2"><i class="fas fa-envelope me-2"></i>info@sotuvpro.uz</li>
+        </ul>
+      </div>
+    </div>
+    <hr class="my-4">
+    <div class="row align-items-center">
+      <div class="col-md-6">
+        <p class="mb-0">© 2025 SotuvPro. Barcha huquqlar himoyalangan.</p>
+      </div>
+      <div class="col-md-6 text-md-end">
+        <img src="https://img.icons8.com/color/48/000000/visa.png" alt="Visa" class="me-2" height="30">
+        <img src="https://img.icons8.com/color/48/000000/mastercard.png" alt="Mastercard" class="me-2" height="30">
+        <img src="https://img.icons8.com/color/48/000000/paypal.png" alt="PayPal" height="30">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast for notifications -->
+<div class="toast-wrap">
+  <div id="toast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body" id="toastBody">Xabar</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// --- Demo products (double-quoted strings to avoid apostrophe issues) ---
+const PRODUCTS = [
+  {"id":1,"title":"Qora futbolka","price":45000,"oldPrice":60000,"img":"https://picsum.photos/seed/101/600/400","category":"Kiyim","desc":"Yengil va qulay qora futbolka.","rating":4.5,"badge":"Yangi", "stock": 15, "discount": 25},
+  {"id":2,"title":"Krossovka","price":220000,"img":"https://picsum.photos/seed/102/600/400","category":"Poyabzal","desc":"Sport uchun ideal.","rating":4.7, "stock": 8},
+  {"id":3,"title":"Charm sumka","price":320000,"oldPrice":400000,"img":"https://picsum.photos/seed/103/600/400","category":"Aksessuar","desc":"Yuqori sifatli charm sumka.","rating":4.2,"badge":"Top", "stock": 5, "discount": 20},
+  {"id":4,"title":"Stol chirogi","price":55000,"img":"https://picsum.photos/seed/104/600/400","category":"Uy","desc":"Ishlash uchun zamonaviy stol chirogi.","rating":4.0, "stock": 12},
+  {"id":5,"title":"Bluetooth naushnik","price":90000,"oldPrice":120000,"img":"https://picsum.photos/seed/105/600/400","category":"Elektronika","desc":"Sifatli ovoz, uzoq ishlash.","rating":4.6, "stock": 20, "discount": 25},
+  {"id":6,"title":"Aqlli soat","price":350000,"img":"https://picsum.photos/seed/106/600/400","category":"Elektronika","desc":"Zamonaviy aqlli soat.","rating":4.3, "stock": 7},
+  {"id":7,"title":"Kitob javoni","price":75000,"oldPrice":90000,"img":"https://picsum.photos/seed/107/600/400","category":"Uy","desc":"Metall va yog'ochdan tayyorlangan.","rating":4.1, "stock": 10, "discount": 17},
+  {"id":8,"title":"Sport shim","price":68000,"img":"https://picsum.photos/seed/108/600/400","category":"Kiyim","desc":"Sport va kundalik foydalanish uchun.","rating":4.4, "stock": 18},
+  {"id":9,"title":"Zaryadlash qurilmasi","price":35000,"oldPrice":50000,"img":"https://picsum.photos/seed/109/600/400","category":"Elektronika","desc":"Tez zaryadlovchi.","rating":4.0, "stock": 25, "discount": 30},
+  {"id":10,"title":"Qo'l soati","price":150000,"img":"https://picsum.photos/seed/110/600/400","category":"Aksessuar","desc":"Zamonaviy dizayn.","rating":4.5, "stock": 6},
+  {"id":11,"title":"Kofe termosi","price":85000,"oldPrice":110000,"img":"https://picsum.photos/seed/111/600/400","category":"Uy","desc":"Istalgan haroratni saqlaydi.","rating":4.7, "stock": 14, "discount": 23},
+  {"id":12,"title":"Planshet","price":1200000,"oldPrice":1500000,"img":"https://picsum.photos/seed/112/600/400","category":"Elektronika","desc":"Kuchli protsessor.","rating":4.4, "stock": 3, "discount": 20},
+  
+  // YANGI MAHSULOTLAR
+  {"id":13,"title":"Smartfon","price":2500000,"oldPrice":3200000,"img":"https://picsum.photos/seed/113/600/400","category":"Elektronika","desc":"Yangi avlod smartfon.","rating":4.8,"badge":"Yangi", "stock": 9, "discount": 22},
+  {"id":14,"title":"Kulrang jinsi shim","price":120000,"img":"https://picsum.photos/seed/114/600/400","category":"Kiyim","desc":"Klassik kulrang jinsi.","rating":4.3, "stock": 22},
+  {"id":15,"title":"Oshxona blenderi","price":180000,"oldPrice":240000,"img":"https://picsum.photos/seed/115/600/400","category":"Uy","desc":"Kuchli va qulay blender.","rating":4.5, "stock": 11, "discount": 25},
+  {"id":16,"title":"Sport to'plami","price":95000,"img":"https://picsum.photos/seed/116/600/400","category":"Kiyim","desc":"Futbol va sport uchun.","rating":4.2, "stock": 17},
+  {"id":17,"title":"Noutbuk","price":6500000,"oldPrice":8000000,"img":"https://picsum.photos/seed/117/600/400","category":"Elektronika","desc":"Ish va o'yinlar uchun.","rating":4.7,"badge":"Top", "stock": 4, "discount": 19},
+  {"id":18,"title":"Kamera","price":1800000,"img":"https://picsum.photos/seed/118/600/400","category":"Elektronika","desc":"Yuqori sifatli fotolar.","rating":4.6, "stock": 6},
+  {"id":19,"title":"Yozgi ko'ylak","price":55000,"oldPrice":75000,"img":"https://picsum.photos/seed/119/600/400","category":"Kiyim","desc":"Yengil va havodor.","rating":4.4, "stock": 25, "discount": 27},
+  {"id":20,"title":"Oyoq kiyim do'koni","price":45000,"img":"https://picsum.photos/seed/120/600/400","category":"Poyabzal","desc":"Uy uchun qulay.","rating":4.1, "stock": 30},
+  {"id":21,"title":"Oshxona mixi","price":350000,"oldPrice":450000,"img":"https://picsum.photos/seed/121/600/400","category":"Uy","desc":"Zamonaviy oshxona anjomi.","rating":4.5, "stock": 8, "discount": 22},
+  {"id":22,"title":"Quyosh ko'zoynak","price":35000,"img":"https://picsum.photos/seed/122/600/400","category":"Aksessuar","desc":"UV himoyali.","rating":4.3, "stock": 20},
+  {"id":23,"title":"Konditsioner","price":3200000,"oldPrice":4000000,"img":"https://picsum.photos/seed/123/600/400","category":"Uy","desc":"Energiya tejovchi.","rating":4.7,"badge":"Yangi", "stock": 3, "discount": 20},
+  {"id":24,"title":"Velosiped","price":1500000,"img":"https://picsum.photos/seed/124/600/400","category":"Sport","desc":"Shaharda sayr qilish uchun.","rating":4.6, "stock": 5},
+  {"id":25,"title":"Kitob","price":25000,"oldPrice":35000,"img":"https://picsum.photos/seed/125/600/400","category":"Kitoblar","desc":"Bestseller kitob.","rating":4.8,"badge":"Top", "stock": 50, "discount": 29},
+  {"id":26,"title":"O'yin konsoli","price":2800000,"oldPrice":3500000,"img":"https://picsum.photos/seed/126/600/400","category":"Elektronika","desc":"Eng yangi o'yinlar uchun.","rating":4.9, "stock": 2, "discount": 20},
+  {"id":27,"title":"Yostiq","price":45000,"img":"https://picsum.photos/seed/127/600/400","category":"Uy","desc":"Orqa uchun qulay.","rating":4.2, "stock": 40},
+  {"id":28,"title":"Soch quritgich","price":85000,"oldPrice":120000,"img":"https://picsum.photos/seed/128/600/400","category":"Uy","desc":"Tez va oson quritish.","rating":4.4, "stock": 15, "discount": 29},
+  {"id":29,"title":"Sport to'pi","price":35000,"img":"https://picsum.photos/seed/129/600/400","category":"Sport","desc":"Futbol o'yinlari uchun.","rating":4.3, "stock": 25},
+  {"id":30,"title":"Aqlli televizor","price":2800000,"oldPrice":3500000,"img":"https://picsum.photos/seed/130/600/400","category":"Elektronika","desc":"4K va Smart TV.","rating":4.7, "stock": 7, "discount": 20},
+  {"id":31,"title":"Kofe mashinasi","price":850000,"oldPrice":1100000,"img":"https://picsum.photos/seed/131/600/400","category":"Uy","desc":"Har kuni yangi kofe.","rating":4.5, "stock": 6, "discount": 23},
+  {"id":32,"title":"Sport kostyumi","price":120000,"img":"https://picsum.photos/seed/132/600/400","category":"Kiyim","desc":"Sport mashqlari uchun.","rating":4.4, "stock": 18},
+  {"id":33,"title":"Mikrotolqinli pech","price":650000,"oldPrice":850000,"img":"https://picsum.photos/seed/133/600/400","category":"Uy","desc":"Tez isitish.","rating":4.6, "stock": 9, "discount": 24},
+  {"id":34,"title":"Sumka","price":75000,"img":"https://picsum.photos/seed/134/600/400","category":"Aksessuar","desc":"Kundalik foydalanish uchun.","rating":4.3, "stock": 22},
+  {"id":35,"title":"Printer","price":450000,"oldPrice":600000,"img":"https://picsum.photos/seed/135/600/400","category":"Elektronika","desc":"Rangli va oq-qora bosish.","rating":4.4, "stock": 8, "discount": 25},
+  {"id":36,"title":"Pichoq to'plami","price":55000,"img":"https://picsum.photos/seed/136/600/400","category":"Uy","desc":"Oshxona uchun.","rating":4.5, "stock": 30},
+  {"id":37,"title":"Fitnes brasleti","price":120000,"oldPrice":180000,"img":"https://picsum.photos/seed/137/600/400","category":"Elektronika","desc":"Sog'lom turmush tarzi.","rating":4.3, "stock": 15, "discount": 33},
+  {"id":38,"title":"Choynak","price":25000,"img":"https://picsum.photos/seed/138/600/400","category":"Uy","desc":"Elektrik choynak.","rating":4.2, "stock": 35},
+  {"id":39,"title":"O'yin sichqonchasi","price":65000,"oldPrice":90000,"img":"https://picsum.photos/seed/139/600/400","category":"Elektronika","desc":"Geymerlar uchun.","rating":4.6, "stock": 20, "discount": 28},
+  {"id":40,"title":"Sharf","price":15000,"img":"https://picsum.photos/seed/140/600/400","category":"Aksessuar","desc":"Qish mavsumi uchun.","rating":4.1, "stock": 50},
+  {"id":41,"title":"Muzlatgich","price":4200000,"oldPrice":5500000,"img":"https://picsum.photos/seed/141/600/400","category":"Uy","desc":"Katta hajmli.","rating":4.7,"badge":"Yangi", "stock": 4, "discount": 24},
+  {"id":42,"title":"Tennis raketkasi","price":180000,"img":"https://picsum.photos/seed/142/600/400","category":"Sport","desc":"Professional tennis uchun.","rating":4.5, "stock": 12},
+  {"id":43,"title":"Kalonka","price":350000,"oldPrice":450000,"img":"https://picsum.photos/seed/143/600/400","category":"Elektronika","desc":"Yuqori ovoz sifat.","rating":4.6, "stock": 10, "discount": 22},
+  {"id":44,"title":"Chiroq","price":25000,"img":"https://picsum.photos/seed/144/600/400","category":"Uy","desc":"LED chiroq.","rating":4.3, "stock": 40},
+  {"id":45,"title":"Kitob bagaji","price":45000,"oldPrice":60000,"img":"https://picsum.photos/seed/145/600/400","category":"Aksessuar","desc":"Maktab va ish uchun.","rating":4.4, "stock": 25, "discount": 25},
+  {"id":46,"title":"Mikrofon","price":85000,"img":"https://picsum.photos/seed/146/600/400","category":"Elektronika","desc":"Yozish va qo'shiq aytish uchun.","rating":4.2, "stock": 15},
+  {"id":47,"title":"Stul","price":120000,"oldPrice":160000,"img":"https://picsum.photos/seed/147/600/400","category":"Uy","desc":"Ofis va uy uchun.","rating":4.5, "stock": 18, "discount": 25},
+  {"id":48,"title":"Soat batareykasi","price":5000,"img":"https://picsum.photos/seed/148/600/400","category":"Elektronika","desc":"Uzoq muddatli ishlash.","rating":4.1, "stock": 100},
+  {"id":49,"title":"Shampun","price":15000,"oldPrice":20000,"img":"https://picsum.photos/seed/149/600/400","category":"Gigiyena","desc":"Soch parvarishi.","rating":4.4, "stock": 60, "discount": 25},
+  {"id":50,"title":"Tish pastasi","price":8000,"img":"https://picsum.photos/seed/150/600/400","category":"Gigiyena","desc":"Oq va sog'lom tishlar.","rating":4.3, "stock": 80}
+];
+
+// --- App state ---
+let state = { 
+  products: PRODUCTS.slice(), 
+  cart: JSON.parse(localStorage.getItem('cart')||'{}'), 
+  wishlist: JSON.parse(localStorage.getItem('wishlist')||'[]'),
+  compare: JSON.parse(localStorage.getItem('compare')||'[]'),
+  filters:{
+    q:'',
+    category:null,
+    minPrice:null,
+    maxPrice:null,
+    minRating:0,
+    discountOnly: false
+  }, 
+  view:'grid', 
+  page:1, 
+  perPage:6,
+  sortBy: 'default',
+  currentModalProduct: null
+};
+
+// --- Utilities ---
+const toastEl = document.getElementById('toast'); 
+const toast = new bootstrap.Toast(toastEl);
+function notify(msg, type = 'info'){ 
+  document.getElementById('toastBody').innerText = msg; 
+  if (type === 'success') {
+    toastEl.className = 'toast align-items-center text-bg-success border-0';
+  } else if (type === 'error') {
+    toastEl.className = 'toast align-items-center text-bg-danger border-0';
+  } else {
+    toastEl.className = 'toast align-items-center text-bg-dark border-0';
+  }
+  toast.show(); 
+}
+function formatCurrency(n){ return n.toLocaleString('ru-RU') + " so'm"; }
+function saveCart(){ 
+  localStorage.setItem('cart', JSON.stringify(state.cart)); 
+  updateCartUI(); 
+}
+function saveWishlist(){ 
+  localStorage.setItem('wishlist', JSON.stringify(state.wishlist)); 
+  updateWishlistUI(); 
+}
+function saveCompare(){ 
+  localStorage.setItem('compare', JSON.stringify(state.compare)); 
+  updateCompareUI(); 
+}
+
+// Show/hide loading indicator
+function setLoading(loading) {
+  if (loading) {
+    document.getElementById('loadingIndicator').classList.remove('d-none');
+    document.getElementById('skeletonLoader').classList.remove('d-none');
+    document.getElementById('productsRow').classList.add('d-none');
+  } else {
+    document.getElementById('loadingIndicator').classList.add('d-none');
+    document.getElementById('skeletonLoader').classList.add('d-none');
+    document.getElementById('productsRow').classList.remove('d-none');
+  }
+}
+
+// --- Render categories ---
+function renderCategories(){ 
+  const cats = [...new Set(state.products.map(p=>p.category))]; 
+  const box = document.getElementById('categories'); 
+  box.innerHTML=''; 
+  
+  const all = document.createElement('div');
+  all.className='form-check';
+  all.innerHTML = `
+    <input class="form-check-input" type="radio" name="categoryFilter" id="categoryAll" ${state.filters.category ? '' : 'checked'}>
+    <label class="form-check-label" for="categoryAll">Hammasi</label>
+  `;
+  all.querySelector('input').onclick=()=>{ 
+    state.filters.category=null; 
+    state.page=1; 
+    renderProducts(); 
+    updateActiveFilters();
+  }; 
+  box.appendChild(all);
+  
+  cats.forEach(c=>{ 
+    const item = document.createElement('div');
+    item.className='form-check';
+    item.innerHTML = `
+      <input class="form-check-input" type="radio" name="categoryFilter" id="category${c.replace(/\s+/g, '')}" ${state.filters.category === c ? 'checked' : ''}>
+      <label class="form-check-label" for="category${c.replace(/\s+/g, '')}">${c}</label>
+    `;
+    item.querySelector('input').onclick=()=>{ 
+      state.filters.category=c; 
+      state.page=1; 
+      renderProducts(); 
+      updateActiveFilters();
+    }; 
+    box.appendChild(item); 
+  }); 
+}
+
+// --- Render products ---
+function renderProducts(){ 
+  setLoading(true);
+  
+  // Simulate API delay
+  setTimeout(() => {
+    let list = state.products.slice(); 
+    const f = state.filters; 
+    
+    // Apply filters
+    if(f.q) list = list.filter(p=> (p.title+" "+p.desc).toLowerCase().includes(f.q.toLowerCase())); 
+    if(f.category) list = list.filter(p=>p.category===f.category); 
+    if(f.minPrice) list = list.filter(p=>p.price>=f.minPrice); 
+    if(f.maxPrice) list = list.filter(p=>p.price<=f.maxPrice);
+    if(f.minRating) list = list.filter(p=>p.rating>=f.minRating);
+    if(f.discountOnly) list = list.filter(p=>p.oldPrice);
+    
+    // Apply sorting
+    if(state.sortBy === 'price_asc') list.sort((a,b) => a.price - b.price);
+    else if(state.sortBy === 'price_desc') list.sort((a,b) => b.price - a.price);
+    else if(state.sortBy === 'rating') list.sort((a,b) => b.rating - a.rating);
+    else if(state.sortBy === 'name') list.sort((a,b) => a.title.localeCompare(b.title));
+    else if(state.sortBy === 'newest') list.sort((a,b) => b.id - a.id);
+    
+    document.getElementById('resultsCount').innerText = list.length;
+    
+    // Show/hide empty state
+    const emptyState = document.getElementById('emptyState');
+    if(list.length === 0) {
+      emptyState.classList.remove('d-none');
+      document.getElementById('productsRow').classList.add('d-none');
+      document.getElementById('pagination').classList.add('d-none');
+    } else {
+      emptyState.classList.add('d-none');
+      document.getElementById('productsRow').classList.remove('d-none');
+      document.getElementById('pagination').classList.remove('d-none');
+    }
+    
+    const start = (state.page-1)*state.perPage; 
+    const pageItems = list.slice(start, start+state.perPage);
+    const row = document.getElementById('productsRow'); 
+    row.innerHTML='';
+    
+    pageItems.forEach(p=>{
+      const col = document.createElement('div'); 
+      col.className = (state.view==='grid')? 'col-sm-6 col-md-4':'col-12';
+      
+      const badgeHTML = p.badge? `<span class="badge bg-danger badge-new">${p.badge}</span>`:'';
+      const discountHTML = p.oldPrice ? `<span class="badge bg-success discount-badge">-${p.discount}%</span>` : '';
+      const oldPriceHTML = p.oldPrice ? `<small class="text-muted text-decoration-line-through">${formatCurrency(p.oldPrice)}</small>` : '';
+      const ratingStars = generateStars(p.rating || 0);
+      const inWishlist = state.wishlist.includes(p.id);
+      const inCompare = state.compare.includes(p.id);
+      const compareBadge = inCompare ? '<span class="badge bg-primary compare-badge">Solishtirish</span>' : '';
+      const stockLevel = p.stock > 10 ? 'bg-success' : p.stock > 3 ? 'bg-warning' : 'bg-danger';
+      const stockBadge = `<span class="badge ${stockLevel} stock-badge">${p.stock} ta qoldi</span>`;
+      
+      col.innerHTML = `
+        <div class="card product-card h-100 position-relative p-0">
+          ${badgeHTML}
+          ${discountHTML}
+          ${compareBadge}
+          ${stockBadge}
+          <div class="action-btns">
+            <button class="action-btn ${inWishlist ? 'active' : ''}" onclick="toggleWishlist(${p.id})" title="Sevimlilar">
+              <i class="fas fa-heart"></i>
+            </button>
+            <button class="action-btn ${inCompare ? 'active' : ''}" onclick="toggleCompare(${p.id})" title="Solishtirish">
+              <i class="fas fa-compress-alt"></i>
+            </button>
+          </div>
+          <div class="product-image">
+            <img src="${p.img}" class="card-img-top hover-zoom rounded-top" style="height:200px;object-fit:cover" />
+            <button class="btn btn-primary btn-sm quick-view" onclick="openModal(${p.id})"><i class="fas fa-eye me-1"></i>Tezkor ko'rish</button>
+          </div>
+          <div class="card-body d-flex flex-column">
+            <h6 class="mb-1">${p.title}</h6>
+            <div class="small text-muted mb-2">${p.category} · ${ratingStars}</div>
+            <p class="text-muted small mb-2">${p.desc}</p>
+            <div class="mt-auto">
+              <div class="d-flex align-items-center mb-2">
+                <div class="price">${formatCurrency(p.price)}</div>
+                ${oldPriceHTML}
+              </div>
+              <div class="btn-group w-100">
+                <button class="btn btn-sm btn-outline-secondary me-1" onclick="openModal(${p.id})">Ko'rish</button>
+                <button class="btn btn-sm btn-primary" onclick="addToCart(${p.id},1)">Savatga</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      row.appendChild(col);
+    });
+    
+    renderPagination(Math.max(1, Math.ceil(list.length/state.perPage)));
+    setLoading(false);
+  }, 800); // Simulate network delay
+}
+
+function generateStars(r){ 
+  const full = Math.floor(r); 
+  let html = '';
+  for(let i=0;i<5;i++){ 
+    if(i<full) html += '<i class="fas fa-star"></i>'; 
+    else html += '<i class="far fa-star"></i>'; 
+  }
+  return `<span class='text-warning'>${html}</span> <small class='text-muted'>${r}</small>`; 
+}
+
+function renderPagination(pages){ 
+  const ul=document.getElementById('pagination'); 
+  ul.innerHTML=''; 
+  
+  // Previous button
+  if(state.page > 1) {
+    const prevLi = document.createElement('li');
+    prevLi.className = 'page-item';
+    const prevA = document.createElement('a');
+    prevA.className = 'page-link';
+    prevA.href = '#';
+    prevA.innerHTML = '<i class="fas fa-chevron-left"></i>';
+    prevA.onclick = (e) => {
+      e.preventDefault();
+      state.page--;
+      renderProducts();
+    };
+    prevLi.appendChild(prevA);
+    ul.appendChild(prevLi);
+  }
+  
+  // Show first page, current page and pages around it, and last page
+  const showPages = [];
+  if (pages <= 5) {
+    for (let i = 1; i <= pages; i++) showPages.push(i);
+  } else {
+    showPages.push(1);
+    if (state.page > 3) showPages.push('...');
+    for (let i = Math.max(2, state.page - 1); i <= Math.min(pages - 1, state.page + 1); i++) {
+      showPages.push(i);
+    }
+    if (state.page < pages - 2) showPages.push('...');
+    showPages.push(pages);
+  }
+  
+  showPages.forEach(page => {
+    const li = document.createElement('li');
+    if (page === '...') {
+      li.className = 'page-item disabled';
+      li.innerHTML = '<span class="page-link">...</span>';
+    } else {
+      li.className = 'page-item' + (page === state.page ? ' active' : '');
+      const a = document.createElement('a');
+      a.className = 'page-link';
+      a.href = '#';
+      a.innerText = page;
+      a.onclick = (e) => {
+        e.preventDefault();
+        state.page = page;
+        renderProducts();
+      };
+      li.appendChild(a);
+    }
+    ul.appendChild(li);
+  });
+  
+  // Next button
+  if(state.page < pages) {
+    const nextLi = document.createElement('li');
+    nextLi.className = 'page-item';
+    const nextA = document.createElement('a');
+    nextA.className = 'page-link';
+    nextA.href = '#';
+    nextA.innerHTML = '<i class="fas fa-chevron-right"></i>';
+    nextA.onclick = (e) => {
+      e.preventDefault();
+      state.page++;
+      renderProducts();
+    };
+    nextLi.appendChild(nextA);
+    ul.appendChild(nextLi);
+  }
+}
+
+// Update active filters display
+function updateActiveFilters() {
+  const container = document.getElementById('activeFilters');
+  container.innerHTML = '';
+  
+  const f = state.filters;
+  
+  if(f.category) {
+    const tag = document.createElement('div');
+    tag.className = 'filter-tag';
+    tag.innerHTML = `Kategoriya: ${f.category} <button onclick="removeFilter('category')"><i class="fas fa-times"></i></button>`;
+    container.appendChild(tag);
+  }
+  
+  if(f.minPrice || f.maxPrice) {
+    const priceText = [];
+    if(f.minPrice) priceText.push(`${formatCurrency(f.minPrice)} dan`);
+    if(f.maxPrice) priceText.push(`${formatCurrency(f.maxPrice)} gacha`);
+    
+    const tag = document.createElement('div');
+    tag.className = 'filter-tag';
+    tag.innerHTML = `Narx: ${priceText.join(' ')} <button onclick="removeFilter('price')"><i class="fas fa-times"></i></button>`;
+    container.appendChild(tag);
+  }
+  
+  if(f.minRating) {
+    const tag = document.createElement('div');
+    tag.className = 'filter-tag';
+    tag.innerHTML = `Reyting: ${f.minRating}+ <button onclick="removeFilter('rating')"><i class="fas fa-times"></i></button>`;
+    container.appendChild(tag);
+  }
+  
+  if(f.discountOnly) {
+    const tag = document.createElement('div');
+    tag.className = 'filter-tag';
+    tag.innerHTML = `Chegirmali mahsulotlar <button onclick="removeFilter('discount')"><i class="fas fa-times"></i></button>`;
+    container.appendChild(tag);
+  }
+  
+  if(f.q) {
+    const tag = document.createElement('div');
+    tag.className = 'filter-tag';
+    tag.innerHTML = `Qidiruv: "${f.q}" <button onclick="removeFilter('search')"><i class="fas fa-times"></i></button>`;
+    container.appendChild(tag);
+  }
+}
+
+function removeFilter(type) {
+  switch(type) {
+    case 'category':
+      state.filters.category = null;
+      document.querySelector('input[name="categoryFilter"][id="categoryAll"]').checked = true;
+      break;
+    case 'price':
+      state.filters.minPrice = null;
+      state.filters.maxPrice = null;
+      document.getElementById('minPrice').value = '';
+      document.getElementById('maxPrice').value = '';
+      break;
+    case 'rating':
+      state.filters.minRating = 0;
+      document.getElementById('ratingAll').checked = true;
+      break;
+    case 'discount':
+      state.filters.discountOnly = false;
+      document.getElementById('discountFilter').checked = false;
+      break;
+    case 'search':
+      state.filters.q = '';
+      document.getElementById('searchInput').value = '';
+      break;
+  }
+  state.page = 1;
+  renderProducts();
+  updateActiveFilters();
+}
+
+// --- Modal ---
+function openModal(id){ 
+  const p = state.products.find(x=>x.id===id); 
+  if(!p) return; 
+  
+  state.currentModalProduct = p;
+  
+  document.getElementById('modalImg').src = p.img; 
+  document.getElementById('modalTitle').innerText = p.title; 
+  document.getElementById('modalCategory').innerText = p.category; 
+  document.getElementById('modalRating').innerHTML = generateStars(p.rating||0); 
+  document.getElementById('modalPrice').innerText = formatCurrency(p.price);
+  document.getElementById('modalOldPrice').innerText = p.oldPrice ? formatCurrency(p.oldPrice) : '';
+  document.getElementById('modalDiscount').innerText = p.discount ? `-${p.discount}%` : '';
+  document.getElementById('modalDesc').innerText = p.desc; 
+  document.getElementById('modalQty').value = 1; 
+  document.getElementById('modalBadge').innerText = p.badge || '';
+  document.getElementById('modalStock').innerText = `${p.stock} ta`;
+  
+  // Stock progress bar
+  const stockPercent = Math.min(100, (p.stock / 20) * 100);
+  document.getElementById('modalStockBar').style.width = `${stockPercent}%`;
+  
+  document.getElementById('modalAddBtn').onclick = ()=>{ 
+    addToCart(id, parseInt(document.getElementById('modalQty').value||1)); 
+    const m = bootstrap.Modal.getInstance(document.getElementById('productModal')); 
+    if(m) m.hide(); 
+  }; 
+  
+  document.getElementById('modalWishlistBtn').onclick = () => {
+    toggleWishlist(id);
+    const m = bootstrap.Modal.getInstance(document.getElementById('productModal')); 
+    if(m) m.hide(); 
+  };
+  
+  document.getElementById('modalCompareBtn').onclick = () => {
+    toggleCompare(id);
+    const m = bootstrap.Modal.getInstance(document.getElementById('productModal')); 
+    if(m) m.hide(); 
+  };
+  
+  const modal = new bootstrap.Modal(document.getElementById('productModal')); 
+  modal.show(); 
+}
+
+function increaseQty() {
+  const input = document.getElementById('modalQty');
+  const max = state.currentModalProduct ? state.currentModalProduct.stock : 99;
+  if (parseInt(input.value) < max) {
+    input.value = parseInt(input.value) + 1;
+  }
+}
+
+function decreaseQty() {
+  const input = document.getElementById('modalQty');
+  if (parseInt(input.value) > 1) {
+    input.value = parseInt(input.value) - 1;
+  }
+}
+
+// --- Cart ---
+function addToCart(id, qty=1){ 
+  const product = state.products.find(p => p.id === id);
+  if (product && product.stock < (state.cart[id] || 0) + qty) {
+    notify(`Faqat ${product.stock} ta mavjud!`, 'error');
+    return;
+  }
+  
+  state.cart[id] = (state.cart[id] || 0) + qty; 
+  saveCart(); 
+  notify('Savatga qo\'shildi', 'success'); 
+}
+function removeFromCart(id){ 
+  delete state.cart[id]; 
+  saveCart(); 
+}
+function changeQty(id, val){ 
+  val = parseInt(val||0); 
+  if(val<=0){ 
+    removeFromCart(id); 
+    return; 
+  }
+  
+  const product = state.products.find(p => p.id === id);
+  if (product && product.stock < val) {
+    notify(`Faqat ${product.stock} ta mavjud!`, 'error');
+    document.querySelector(`input[onchange*="${id}"]`).value = state.cart[id];
+    return;
+  }
+  
+  state.cart[id]=val; 
+  saveCart(); 
+}
+function updateCartUI(){ 
+  const container = document.getElementById('cartItems'); 
+  container.innerHTML=''; 
+  const ids = Object.keys(state.cart).map(i=>parseInt(i)); 
+  let total=0; 
+  
+  if(ids.length===0){ 
+    container.innerHTML='<div class="text-center text-muted py-4"><i class="fas fa-shopping-cart fa-2x mb-3"></i><p>Savat bo\'sh</p><small>Mahsulot qo\'shish uchun "Savatga" tugmasini bosing</small></div>'; 
+  } else {
+    ids.forEach(id=>{ 
+      const p = state.products.find(x=>x.id===id); 
+      const qty = state.cart[id]; 
+      if(!p) return; 
+      total += p.price*qty; 
+      const div = document.createElement('div'); 
+      div.className='d-flex align-items-center mb-3 p-2 border rounded'; 
+      div.innerHTML = `
+        <img src="${p.img}" style="width:60px;height:45px;object-fit:cover;border-radius:8px;margin-right:10px;">
+        <div class="flex-grow-1">
+          <div class="small mb-1">${p.title}</div>
+          <div class="d-flex align-items-center gap-2">
+            <div class="input-group input-group-sm" style="width:140px;">
+              <button class="btn btn-outline-secondary" type="button" onclick="changeQty(${id}, ${qty-1})">-</button>
+              <input type="number" min="1" value="${qty}" class="form-control text-center" onchange="changeQty(${id}, this.value)">
+              <button class="btn btn-outline-secondary" type="button" onclick="changeQty(${id}, ${qty+1})">+</button>
+            </div>
+            <div class="small text-muted">${formatCurrency(p.price)}</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-outline-danger ms-2" onclick="removeFromCart(${id})"><i class="fas fa-trash"></i></button>
+      `; 
+      container.appendChild(div); 
+    }); 
+  }
+  
+  document.getElementById('cartTotal').innerText = formatCurrency(total); 
+  const cartCount = Object.values(state.cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cartCount').innerText = cartCount;
+  document.getElementById('floatingCartCount').innerText = cartCount;
+}
+
+// --- Wishlist ---
+function toggleWishlist(id) {
+  const index = state.wishlist.indexOf(id);
+  if (index > -1) {
+    state.wishlist.splice(index, 1);
+    notify('Sevimlilardan olib tashlandi');
+  } else {
+    state.wishlist.push(id);
+    notify('Sevimlilarga qo\'shildi', 'success');
+  }
+  saveWishlist();
+  renderProducts();
+}
+
+function updateWishlistUI() {
+  document.getElementById('wishlistCount').innerText = state.wishlist.length;
+  
+  const container = document.getElementById('wishlistItems');
+  container.innerHTML = '';
+  
+  if (state.wishlist.length === 0) {
+    container.innerHTML = '<div class="text-center text-muted py-4"><i class="fas fa-heart fa-2x mb-3"></i><p>Sevimlilar ro\'yxati bo\'sh</p><small>Mahsulotdagi yurakcha belgisini bosing</small></div>';
+    return;
+  }
+  
+  state.wishlist.forEach(id => {
+    const p = state.products.find(x => x.id === id);
+    if (!p) return;
+    
+    const div = document.createElement('div');
+    div.className = 'd-flex align-items-center mb-3 p-2 border rounded';
+    div.innerHTML = `
+      <img src="${p.img}" style="width:60px;height:45px;object-fit:cover;border-radius:8px;margin-right:10px;">
+      <div class="flex-grow-1">
+        <div class="small mb-1">${p.title}</div>
+        <div class="small text-muted">${formatCurrency(p.price)}</div>
+      </div>
+      <div class="d-flex gap-1">
+        <button class="btn btn-sm btn-outline-primary" onclick="addToCart(${p.id}, 1)"><i class="fas fa-cart-plus"></i></button>
+        <button class="btn btn-sm btn-outline-danger" onclick="toggleWishlist(${p.id})"><i class="fas fa-trash"></i></button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// --- Compare ---
+function toggleCompare(id) {
+  const index = state.compare.indexOf(id);
+  if (index > -1) {
+    state.compare.splice(index, 1);
+    notify('Solishtirish ro\'yxatidan olib tashlandi');
+  } else {
+    if (state.compare.length >= 3) {
+      notify('Siz maksimum 3 ta mahsulotni solishtirishingiz mumkin', 'error');
+      return;
+    }
+    state.compare.push(id);
+    notify('Solishtirish ro\'yxatiga qo\'shildi', 'success');
+  }
+  saveCompare();
+  renderProducts();
+}
+
+function updateCompareUI() {
+  // Update compare button badge if needed
+}
+
+function openCompareModal() {
+  const container = document.getElementById('compareContainer');
+  container.innerHTML = '';
+  
+  if (state.compare.length < 2) {
+    container.innerHTML = '<div class="col-12 text-center py-4"><i class="fas fa-compress-alt fa-2x mb-3"></i><p>Kamida 2 ta mahsulotni solishtirishingiz kerak</p><small>Mahsulotdagi solishtirish belgisini bosing</small></div>';
+    const modal = new bootstrap.Modal(document.getElementById('compareModal'));
+    modal.show();
+    return;
+  }
+  
+  // Create comparison table
+  const features = ['Nomi', 'Narxi', 'Eski narxi', 'Kategoriya', 'Reyting', 'Chegirma', 'Qolgan soni', 'Tavsif'];
+  
+  let tableHTML = `
+    <div class="col-12">
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Xususiyat</th>
+  `;
+  
+  state.compare.forEach(id => {
+    const p = state.products.find(x => x.id === id);
+    if (p) {
+      tableHTML += `<th class="text-center">${p.title}</th>`;
+    }
+  });
+  
+  tableHTML += `</tr></thead><tbody>`;
+  
+  features.forEach(feature => {
+    tableHTML += `<tr><td><strong>${feature}</strong></td>`;
+    
+    state.compare.forEach(id => {
+      const p = state.products.find(x => x.id === id);
+      if (p) {
+        let value = '';
+        switch(feature) {
+          case 'Nomi': value = p.title; break;
+          case 'Narxi': value = formatCurrency(p.price); break;
+          case 'Eski narxi': value = p.oldPrice ? formatCurrency(p.oldPrice) : '-'; break;
+          case 'Kategoriya': value = p.category; break;
+          case 'Reyting': value = generateStars(p.rating); break;
+          case 'Chegirma': value = p.discount ? `${p.discount}%` : '-'; break;
+          case 'Qolgan soni': value = `${p.stock} ta`; break;
+          case 'Tavsif': value = p.desc; break;
+        }
+        tableHTML += `<td class="text-center">${value}</td>`;
+      }
+    });
+    
+    tableHTML += `</tr>`;
+  });
+  
+  // Add action buttons row
+  tableHTML += `<tr><td><strong>Harakatlar</strong></td>`;
+  state.compare.forEach(id => {
+    tableHTML += `
+      <td class="text-center">
+        <button class="btn btn-sm btn-primary mb-1" onclick="addToCart(${id}, 1)">Savatga</button>
+        <button class="btn btn-sm btn-outline-danger" onclick="toggleCompare(${id})">O'chirish</button>
+      </td>
+    `;
+  });
+  tableHTML += `</tr>`;
+  
+  tableHTML += `</tbody></table></div></div>`;
+  
+  container.innerHTML = tableHTML;
+  const modal = new bootstrap.Modal(document.getElementById('compareModal'));
+  modal.show();
+}
+
+// --- Events ---
+document.getElementById('searchInput').addEventListener('input', (e)=>{ 
+  state.filters.q = e.target.value; 
+  state.page=1; 
+  renderProducts(); 
+  updateActiveFilters();
+});
+
+document.getElementById('priceApply').addEventListener('click', ()=>{ 
+  state.filters.minPrice = parseInt(document.getElementById('minPrice').value) || null; 
+  state.filters.maxPrice = parseInt(document.getElementById('maxPrice').value) || null; 
+  state.page=1; 
+  renderProducts(); 
+  updateActiveFilters();
+});
+
+// Price range labels
+document.getElementById('minPrice').addEventListener('input', function() {
+  document.getElementById('minPriceLabel').textContent = this.value ? formatCurrency(parseInt(this.value)) : '0 so\'m';
+});
+
+document.getElementById('maxPrice').addEventListener('input', function() {
+  document.getElementById('maxPriceLabel').textContent = this.value ? formatCurrency(parseInt(this.value)) : '6,500,000 so\'m';
+});
+
+// Rating filter
+document.querySelectorAll('input[name="ratingFilter"]').forEach(radio => {
+  radio.addEventListener('change', (e) => {
+    state.filters.minRating = parseInt(e.target.value);
+    state.page = 1;
+    renderProducts();
+    updateActiveFilters();
+  });
+});
+
+// Discount filter
+document.getElementById('discountFilter').addEventListener('change', (e) => {
+  state.filters.discountOnly = e.target.checked;
+  state.page = 1;
+  renderProducts();
+  updateActiveFilters();
+});
+
+// Sort select
+document.getElementById('sortSelect').addEventListener('change', (e) => {
+  state.sortBy = e.target.value;
+  state.page = 1;
+  renderProducts();
+});
+
+document.getElementById('gridBtn').addEventListener('click', ()=>{ 
+  state.view='grid'; 
+  document.getElementById('gridBtn').classList.add('active'); 
+  document.getElementById('listBtn').classList.remove('active'); 
+  renderProducts(); 
+});
+document.getElementById('listBtn').addEventListener('click', ()=>{ 
+  state.view='list'; 
+  document.getElementById('listBtn').classList.add('active'); 
+  document.getElementById('gridBtn').classList.remove('active'); 
+  renderProducts(); 
+});
+
+document.getElementById('themeToggle').addEventListener('click', ()=>{ 
+  const el=document.body; 
+  if(el.getAttribute('data-theme')==='light'){ 
+    el.setAttribute('data-theme','dark'); 
+    document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+    localStorage.setItem('theme', 'dark');
+  } else { 
+    el.setAttribute('data-theme','light'); 
+    document.getElementById('themeToggle').innerHTML = '<i class="fas fa-moon"></i>';
+    localStorage.setItem('theme', 'light');
+  } 
+});
+
+document.getElementById('demoAdd').addEventListener('click', ()=>{ 
+  addToCart(1,1); 
+  addToCart(2,1); 
+  addToCart(3,1); 
+  notify('3 ta mahsulot savatga qo\'shildi', 'success'); 
+});
+
+document.getElementById('clearFilters').addEventListener('click', () => {
+  state.filters = {
+    q: '',
+    category: null,
+    minPrice: null,
+    maxPrice: null,
+    minRating: 0,
+    discountOnly: false
+  };
+  state.page = 1;
+  state.sortBy = 'default';
+  
+  // Reset UI elements
+  document.getElementById('searchInput').value = '';
+  document.getElementById('minPrice').value = '';
+  document.getElementById('maxPrice').value = '';
+  document.getElementById('sortSelect').value = 'default';
+  document.querySelector('input[name="categoryFilter"][id="categoryAll"]').checked = true;
+  document.querySelector('input[name="ratingFilter"][id="ratingAll"]').checked = true;
+  document.getElementById('discountFilter').checked = false;
+  document.getElementById('minPriceLabel').textContent = '0 so\'m';
+  document.getElementById('maxPriceLabel').textContent = '6,500,000 so\'m';
+  
+  renderProducts();
+  updateActiveFilters();
+});
+
+document.getElementById('resetSearch').addEventListener('click', () => {
+  document.getElementById('clearFilters').click();
+});
+
+document.getElementById('checkout').addEventListener('click', ()=>{ 
+  if(Object.keys(state.cart).length===0){ 
+    notify('Savat bo\'sh', 'error'); 
+    return; 
+  } 
+  notify('Checkout demo: Backend va to\'lov tizimi qo\'shing.'); 
+});
+
+// Wishlist button
+document.getElementById('wishlistBtn').addEventListener('click', () => {
+  const wishlistDrawer = new bootstrap.Offcanvas(document.getElementById('wishlistDrawer'));
+  wishlistDrawer.show();
+});
+
+// Compare button in navbar
+document.querySelector('a[href="#"]').addEventListener('click', (e) => {
+  e.preventDefault();
+  openCompareModal();
+});
+
+// Back to top button
+window.addEventListener('scroll', () => {
+  const backToTop = document.querySelector('.back-to-top');
+  if (window.pageYOffset > 300) {
+    backToTop.classList.add('show');
+  } else {
+    backToTop.classList.remove('show');
+  }
+});
+
+document.querySelector('.back-to-top').addEventListener('click', () => {
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+// Chat bot button
+document.querySelector('.chat-bot').addEventListener('click', () => {
+  notify('Yordamchi bot: Backend qo\'shilgandan so\'ng ishlaydi');
+});
+
+// Initialize skeleton loader
+function initSkeletonLoader() {
+  const skeleton = document.getElementById('skeletonLoader');
+  let skeletonHTML = '';
+  for (let i = 0; i < 6; i++) {
+    skeletonHTML += `
+      <div class="col-sm-6 col-md-4">
+        <div class="product-card">
+          <div class="skeleton-loader skeleton-image"></div>
+          <div class="card-body">
+            <div class="skeleton-loader skeleton-text"></div>
+            <div class="skeleton-loader skeleton-text" style="width:70%"></div>
+            <div class="skeleton-loader skeleton-price mt-3"></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  skeleton.innerHTML = skeletonHTML;
+}
+
+// init
+initSkeletonLoader();
+renderCategories(); 
+renderProducts(); 
+updateCartUI();
+updateWishlistUI();
+updateCompareUI();
+updateActiveFilters();
+
+// Load saved theme
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.body.setAttribute('data-theme', savedTheme);
+if (savedTheme === 'dark') {
+  document.getElementById('themeToggle').innerHTML = '<i class="fas fa-sun"></i>';
+}
+</script>
+</body>
+</html>
